@@ -1,0 +1,1 @@
+CREATE INDEX idx_telemetry_events_device_timestamp ON telemetry_events (device_id, timestamp DESC);
