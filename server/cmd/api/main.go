@@ -11,6 +11,8 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/lib/pq"
+
+	"github.com/nesvera/racing-data/server/internal/device"
 )
 
 type HealthResponse struct {
@@ -59,8 +61,13 @@ func main() {
 	var serverPort string = os.Getenv("SERVER_PORT")
 	var serverAddress string = fmt.Sprintf(":%s", serverPort)
 
+	repo := device.NewRepository(db)
+	svc := device.NewService(repo)
+	handler := device.NewHandler(svc)
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
+	mux.HandleFunc("POST /devices", handler.CreateDeviceHandler)
 
 	log.Fatal(http.ListenAndServe(serverAddress, mux))
 }
