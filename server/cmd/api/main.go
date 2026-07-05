@@ -68,6 +68,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
 	mux.HandleFunc("POST /devices", handler.CreateDeviceHandler)
+	mux.HandleFunc("GET /devices", handler.ListDevicesHandler)
 
 	log.Fatal(http.ListenAndServe(serverAddress, mux))
 }

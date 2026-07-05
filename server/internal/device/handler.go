@@ -2,12 +2,31 @@ package device
 
 import (
 	"encoding/json"
-	"fmt"
+	"errors"
 	"net/http"
 )
 
 type Handler struct {
 	service *Service
+}
+
+type CreateDeviceRequest struct {
+	Name       string `json:"name"`
+	ExternalId string `json:"external_id"`
+}
+
+type CreateDeviceResponse struct {
+	Id string `json:"id"`
+}
+
+type DeviceResponse struct {
+	Id         string `json:"id"`
+	Name       string `json:"name"`
+	ExternalId string `json:"external_id"`
+}
+
+type DeviceListResponse struct {
+	Devices []DeviceResponse `json:"devices"`
 }
 
 func NewHandler(service *Service) *Handler {
@@ -35,8 +54,6 @@ func (h *Handler) CreateDeviceHandler(w http.ResponseWriter, r *http.Request) {
 	var request CreateDeviceRequest
 	err := json.NewDecoder(r.Body).Decode(&request)
 
-	fmt.Println("handler: ", request)
-
 	if err != nil {
 		http.Error(w, "Invalid request payload", http.StatusBadRequest)
 		return
@@ -52,11 +69,13 @@ func (h *Handler) CreateDeviceHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newDevice := Device{Name: request.Name, ExternalId: request.ExternalId}
-
-	newDevice, err = h.service.CreateDevice(r.Context(), newDevice)
+	newDevice, err := h.service.CreateDevice(r.Context(), CreateDeviceInput{Name: request.Name, ExternalId: request.ExternalId})
 	if err != nil {
-		fmt.Println("Failed to create device. Error: ", err)
+		if errors.Is(err, ErrDeviceExternalIdAlreadyExists) {
+			http.Error(w, "Device external ID already exist", http.StatusConflict)
+			return
+		}
+
 		http.Error(w, "Failed to create device", http.StatusInternalServerError)
 		return
 	}
@@ -64,7 +83,26 @@ func (h *Handler) CreateDeviceHandler(w http.ResponseWriter, r *http.Request) {
 	var response CreateDeviceResponse
 	response.Id = newDevice.Id
 
-	w.WriteHeader(http.StatusCreated)
 	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(response)
+}
+
+func (h *Handler) ListDevicesHandler(w http.ResponseWriter, r *http.Request) {
+	devices, err := h.service.ListDevices(r.Context())
+	if err != nil {
+		http.Error(w, "Failed to list devices", http.StatusInternalServerError)
+		return
+	}
+
+	var response = DeviceListResponse{}
+	if len(devices) > 0 {
+		for _, value := range devices {
+			response.Devices = append(response.Devices, DeviceResponse{Id: value.Id, Name: value.Name, ExternalId: value.ExternalId})
+		}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(response)
 }
