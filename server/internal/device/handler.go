@@ -106,3 +106,25 @@ func (h *Handler) ListDevicesHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(response)
 }
+
+func (h *Handler) GetDeviceHandler(w http.ResponseWriter, r *http.Request) {
+	deviceId := r.PathValue("id")
+
+	device, err := h.service.GetDevice(r.Context(), deviceId)
+
+	if err != nil {
+		if errors.Is(err, ErrDeviceNoRow) {
+			http.Error(w, "Device not found", http.StatusNotFound)
+			return
+		}
+
+		http.Error(w, "Failed to get device", http.StatusInternalServerError)
+		return
+	}
+
+	var response = DeviceResponse{Id: device.Id, Name: device.Name, ExternalId: device.ExternalId}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(response)
+}

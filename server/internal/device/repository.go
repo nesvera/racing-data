@@ -34,6 +34,10 @@ func postgresErrorTransform(err error) error {
 		}
 	}
 
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrDeviceNoRow
+	}
+
 	return err
 }
 
@@ -85,4 +89,19 @@ func (r *Repository) ListDevicesDb(ctx context.Context) ([]Device, error) {
 	}
 
 	return devices, nil
+}
+
+func (r *Repository) GetDeviceDb(ctx context.Context, id string) (Device, error) {
+	var device Device
+	err := r.db.QueryRowContext(
+		ctx,
+		"SELECT id, name, external_id, created_at FROM devices WHERE id = $1",
+		id,
+	).Scan(&device.Id, &device.Name, &device.ExternalId, &device.CreatedAt)
+
+	if err != nil {
+		return Device{}, postgresErrorTransform(err)
+	}
+
+	return device, nil
 }

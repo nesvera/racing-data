@@ -25,3 +25,7 @@ func (s *Service) CreateDevice(ctx context.Context, input CreateDeviceInput) (De
 func (s *Service) ListDevices(ctx context.Context) ([]Device, error) {
 	return s.repo.ListDevicesDb(ctx)
 }
+
+func (s *Service) GetDevice(ctx context.Context, id string) (Device, error) {
+	return s.repo.GetDeviceDb(ctx, id)
+}
