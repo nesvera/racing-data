@@ -79,7 +79,7 @@ func TestCreateGpsEventHandler(t *testing.T) {
 		{
 			name: "Empty device id",
 			body: `{"event_id":"10ba038e-48da-487b-96e8-8d32223847f4",
-"device_id":",
+"device_id":"",
 "timestamp":"2026-07-11T14:30:00Z",
 "speed":123.11,
 "latitude":"-12.12",
@@ -162,7 +162,7 @@ func TestCreateGpsEventHandler(t *testing.T) {
 "latitude":"-12.12",
 "longitude":"180.00"
 }`,
-			wantStatus: http.StatusOK,
+			wantStatus: http.StatusCreated,
 		},
 	}
 

@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"time"
 )
@@ -49,32 +50,31 @@ func (h Handler) CreateGpsEventHandler(w http.ResponseWriter, r *http.Request) {
 		statusCode := http.StatusBadRequest
 		errMessage := ""
 
-		switch err {
-		case ErrGpsEventIdEmpty:
+		if errors.Is(err, ErrGpsEventIdEmpty) {
 			statusCode = http.StatusBadRequest
 			errMessage = "Event id is empty"
-		case ErrGpsEventDeviceIdEmpty:
+		} else if errors.Is(err, ErrGpsEventDeviceIdEmpty) {
 			statusCode = http.StatusBadRequest
 			errMessage = "Device id is empty"
-		case ErrGpsEventInvalidTimestamp:
+		} else if errors.Is(err, ErrGpsEventInvalidTimestamp) {
 			statusCode = http.StatusBadRequest
 			errMessage = "Invalid timestamp"
-		case ErrGpsEventNegativeSpeed:
+		} else if errors.Is(err, ErrGpsEventNegativeSpeed) {
 			statusCode = http.StatusBadRequest
 			errMessage = "Speed value is negative"
-		case ErrGpsEventInvalidLatitude:
+		} else if errors.Is(err, ErrGpsEventInvalidLatitude) {
 			statusCode = http.StatusBadRequest
 			errMessage = "Invalid latitude"
-		case ErrGpsEventInvalidLongitude:
+		} else if errors.Is(err, ErrGpsEventInvalidLongitude) {
 			statusCode = http.StatusBadRequest
 			errMessage = "Invalid longitude"
-		case ErrGpsEventDeviceIdNotFound:
+		} else if errors.Is(err, ErrGpsEventDeviceIdNotFound) {
 			statusCode = http.StatusNotFound
 			errMessage = "Device id not found"
-		case ErrGpsEventIdAlreadyExist:
+		} else if errors.Is(err, ErrGpsEventIdAlreadyExist) {
 			statusCode = http.StatusConflict
 			errMessage = "Event id already exist"
-		default:
+		} else {
 			statusCode = http.StatusInternalServerError
 		}
 
@@ -82,4 +82,5 @@ func (h Handler) CreateGpsEventHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.WriteHeader(http.StatusCreated)
 }

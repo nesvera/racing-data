@@ -37,7 +37,7 @@ func (r *Repository) CreateGpsEventDB(ctx context.Context, gpsEvent GpsEvent) er
 		gpsEvent.Longitude)
 
 	if err != nil {
-		slog.Info("CreateDeviceDb", "Error", err)
+		slog.Info("CreateTelemetryEventDb", "Error", err)
 
 		if pgErr, ok := errors.AsType[*pq.Error](err); ok {
 			if pgErr.Code == "23505" && pgErr.Constraint == "telemetry_events_event_id_key" {
