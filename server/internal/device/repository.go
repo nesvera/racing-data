@@ -77,7 +77,7 @@ func (r *Repository) ListDevicesDb(ctx context.Context) ([]Device, error) {
 		var d Device
 		err := rows.Scan(&d.Id, &d.Name, &d.ExternalId, &d.CreatedAt)
 		if err != nil {
-			slog.Error("ListDevicesDb - Failure while scanning rows", err)
+			slog.Error("ListDevicesDb - Failure while scanning rows", "error", err)
 			continue
 		}
 

@@ -13,6 +13,7 @@ import (
 	"github.com/lib/pq"
 
 	"github.com/nesvera/racing-data/server/internal/device"
+	"github.com/nesvera/racing-data/server/internal/telemetry"
 )
 
 type HealthResponse struct {
@@ -61,15 +62,20 @@ func main() {
 	var serverPort string = os.Getenv("SERVER_PORT")
 	var serverAddress string = fmt.Sprintf(":%s", serverPort)
 
-	repo := device.NewRepository(db)
-	svc := device.NewService(repo)
-	handler := device.NewHandler(svc)
+	deviceRepo := device.NewRepository(db)
+	deviceSvc := device.NewService(deviceRepo)
+	deviceHandler := device.NewHandler(deviceSvc)
+
+	telemetryRepo := telemetry.NewRepository(db)
+	telemetrySvc := telemetry.NewService(telemetryRepo)
+	telemetryHandler := telemetry.NewHandler(telemetrySvc)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
-	mux.HandleFunc("POST /devices", handler.CreateDeviceHandler)
-	mux.HandleFunc("GET /devices", handler.ListDevicesHandler)
-	mux.HandleFunc("GET /devices/{id}", handler.GetDeviceHandler)
+	mux.HandleFunc("POST /devices", deviceHandler.CreateDeviceHandler)
+	mux.HandleFunc("GET /devices", deviceHandler.ListDevicesHandler)
+	mux.HandleFunc("GET /devices/{id}", deviceHandler.GetDeviceHandler)
+	mux.HandleFunc("POST /telemetry/debug", telemetryHandler.CreateGpsEventHandler)
 
 	log.Fatal(http.ListenAndServe(serverAddress, mux))
 }
